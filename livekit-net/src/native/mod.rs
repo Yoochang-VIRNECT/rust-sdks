@@ -14,6 +14,7 @@
 
 mod connection;
 mod proxy;
+mod tls;
 
 use crate::{
     Header, HttpClient, HttpMethod, HttpResponse, TransportError, WsClient, WsConnectResult,
@@ -42,12 +43,7 @@ pub struct NativeTransport {
 
 impl NativeTransport {
     pub(crate) fn new() -> Self {
-        let http = reqwest::Client::builder()
-            .redirect(redirect_policy())
-            .build()
-            // `reqwest::Client::new` panics the same way.
-            .expect("the TLS backend initializes");
-        Self { http }
+        Self { http: tls::http_client() }
     }
 }
 
