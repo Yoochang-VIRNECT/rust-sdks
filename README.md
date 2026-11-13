@@ -56,10 +56,10 @@ Use this SDK to add realtime video, audio and data features to your Rust app. By
 > Using a coding agent? Install the LiveKit skill with `npx skills add livekit/agent-skills` and add the docs MCP at `https://docs.livekit.io/mcp/` (see [coding agent support](https://docs.livekit.io/intro/coding-agents/)).
 <!--END_AGENTS_INFO-->
 
-## VIRNECT View certificate compatibility (FFI 0.13.2)
+## VIRNECT View certificate compatibility (FFI 0.18.0)
 
-This fork branch is based on `livekit-ffi/v0.13.2` (`7f3ddc08`), the FFI bundled
-with Unity SDK v2.1.1. It bypasses server certificate trust, validity and hostname
+This fork branch is based on `livekit-ffi/v0.18.0` (`505e01af`), the FFI bundled
+with Unity SDK v2.2.0. It bypasses server certificate trust, validity and hostname
 checks by default for the built-in HTTPS and WSS signalling transports. TLS
 remains enabled. This also applies to WSS over an HTTP CONNECT proxy, using both
 rustls root configurations and native-tls. TURN/TLS and WebRTC media transport
@@ -334,3 +334,13 @@ We'll first use it as a basis for our Unity SDK (under development), but over ti
 </tbody>
 </table>
 <!--END_REPO_NAV-->
+
+### VIRNECT desktop HTTP/1.1 policy
+
+Windows and macOS targets force the native signalling HTTPS client to HTTP/1.1
+and advertise only `http/1.1` over WSS ALPN, including CONNECT tunnels. This is
+independent of `LIVEKIT_SKIP_CERT_VERIFY` and applies with strict TLS too.
+Android (including Quest), iOS and Linux retain their existing negotiation policy.
+The policy follows the Rust compilation target, not the build host or Unity project:
+ViewMobile in the macOS Editor uses the desktop policy; its Android player does not.
+All target binaries can be shipped in one Unity SDK package.
